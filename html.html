@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiruthika's UGC NET Master</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --hot-pink: #ff007f;
+            --deep-pink: #d4006d;
+            --electric-purple: #9d00ff;
+            --cyan: #00f2ff;
+            --bg-gradient: linear-gradient(135deg, #ff007f, #7000ff, #00d4ff);
+            --glass: rgba(255, 255, 255, 0.12);
+            --glass-heavy: rgba(255, 255, 255, 0.2);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: white;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Neon Sidebar */
+        nav {
+            width: 300px;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(25px);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 10px 0 30px rgba(0,0,0,0.3);
+        }
+
+        .user-profile {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, var(--cyan), var(--hot-pink));
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 900;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.5);
+        }
+
+        .nav-brand {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .nav-link {
+            padding: 14px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-link:hover {
+            background: var(--hot-pink);
+            transform: translateX(10px);
+            box-shadow: -5px 0 15px var(--hot-pink);
+        }
+
+        /* Main Content */
+        main { flex: 1; padding: 40px; overflow-y: auto; scroll-behavior: smooth; }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        /* Welcome Section */
+        .welcome-hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .welcome-text h1 {
+            font-size: 3rem;
+            margin: 0;
+            background: linear-gradient(to right, #fff, var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+
+        /* Progress Bar */
+        .progress-label { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; }
+        .progress-container {
+            width: 100%;
+            height: 14px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 50px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #progressBar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, var(--hot-pink), var(--cyan));
+            box-shadow: 0 0 20px var(--hot-pink);
+        }
+
+        /* Search Box */
+        #searchBox {
+            width: 100%;
+            padding: 18px 30px;
+            border-radius: 50px;
+            background: rgba(0,0,0,0.25);
+            border: 2px solid var(--electric-purple);
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            margin-bottom: 30px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        #searchBox:focus { border-color: var(--cyan); box-shadow: 0 0 20px var(--cyan); }
+
+        /* Table Styling */
+        table { width: 100%; border-collapse: separate; border-spacing: 0 12px; }
+        tr { background: rgba(255, 255, 255, 0.03); }
+        tr:hover { background: rgba(255, 255, 255, 0.08); transform: scale(1.01); }
+        td { padding: 20px; border-radius: 15px; }
+
+        .mcq-badge {
+            background: var(--cyan);
+            color: #000;
+            padding: 6px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        /* Timer Circle */
+        .timer-display {
+            width: 200px; height: 200px; border-radius: 50%;
+            border: 10px double var(--cyan);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-size: 3rem; font-weight: 900; margin: 0 auto 20px;
+            text-shadow: 0 0 10px var(--cyan);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 242, 255, 0.4); }
+            70% { box-shadow: 0 0 0 20px rgba(0, 242, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 242, 255, 0); }
+        }
+
+        .btn-group { display: flex; gap: 10px; justify-content: center; }
+        .neon-btn {
+            padding: 12px 25px; border-radius: 50px; border: none; font-weight: bold;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-primary { background: var(--hot-pink); color: white; box-shadow: 0 5px 15px rgba(255,0,127,0.4); }
+        .btn-secondary { background: var(--cyan); color: black; box-shadow: 0 5px 15px rgba(0,242,255,0.4); }
+
+        input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--cyan); cursor: pointer; }
+
+        .layout-grid { display: grid; grid-template-columns: 1fr 380px; gap: 30px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="user-profile">
+        <div class="user-avatar">K</div>
+        <div class="nav-brand">Kiruthika</div>
+        <p style="font-size: 0.7rem; opacity: 0.6;">Junior Research Fellow Aspirant</p>
+    </div>
+    
+    <div class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</div>
+    <div class="nav-link"><i class="fas fa-book-open"></i> Syllabus Tracker</div>
+    <div class="nav-link" onclick="exportData()"><i class="fas fa-save"></i> Save Progress</div>
+    <div class="nav-link" onclick="resetAll()" style="margin-top: auto; color: #ffbcbc; border-color: rgba(255,0,0,0.2);">
+        <i class="fas fa-trash-alt"></i> Reset All Data
+    </div>
+</nav>
+
+<main>
+    <div class="welcome-hero">
+        <div class="welcome-text">
+            <h1>Ready to Conquer, Kiruthika! 🚀</h1>
+            <p>Your journey to UGC NET success continues. Stay focused!</p>
+        </div>
+        <div class="glass-card" style="margin:0; text-align: center; border-color: var(--cyan);">
+            <div style="font-size: 0.7rem; color: var(--cyan); letter-spacing: 1px;">EXAM COUNTDOWN</div>
+            <div id="countdown" style="font-size: 1.8rem; font-weight: 900;">00:00:00</div>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="progress-label">
+            <span>Overall Mastery</span>
+            <span id="percentText">0%</span>
+        </div>
+        <div class="progress-container"><div id="progressBar"></div></div>
+    </div>
+
+    <input type="text" id="searchBox" onkeyup="filterTable()" placeholder="🔍 Quick search topics for Kiruthika...">
+
+    <div class="layout-grid">
+        <div class="content-left">
+            <div class="glass-card">
+                <h2 style="margin-top: 0; color: var(--cyan);"><i class="fas fa-list-check"></i> Study Plan</h2>
+                <table>
+                    <tbody id="trackerBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="content-right">
+            <!-- FOCUS TOOL -->
+            <div class="glass-card" style="text-align: center; border: 2px solid var(--hot-pink);">
+                <h3 style="margin-top: 0;">Deep Work Timer</h3>
+                <div class="timer-display" id="pomoTime">25:00</div>
+                <div class="btn-group">
+                    <button class="neon-btn btn-primary" onclick="togglePomo()">Start</button>
+                    <button class="neon-btn btn-secondary" onclick="resetPomo()">Reset</button>
+                </div>
+            </div>
+
+            <!-- PERFORMANCE -->
+            <div class="glass-card">
+                <h3 style="margin-top: 0;"><i class="fas fa-chart-line"></i> Kiruthika's Scores</h3>
+                <canvas id="scoreChart"></canvas>
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <input type="number" id="newScore" style="flex:1; padding:12px; border-radius:10px; background:rgba(0,0,0,0.2); border:1px solid var(--cyan); color:white;" placeholder="Score %">
+                    <button class="neon-btn btn-secondary" onclick="addScore()" style="padding: 10px 20px;">Add</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+const examDate = new Date("June 15, 2026 09:00:00").getTime();
+
+// Pre-defined syllabus with MCQ links
+let syllabus = JSON.parse(localStorage.getItem('ugc_syllabus')) || [
+    { p1: "Teaching Aptitude: Evaluation Systems", p2: "OS: Virtual Memory & Paging", mcq: "https://www.sanfoundry.com/operating-system-mcqs-virtual-memory-1/" },
+    { p1: "Research Method: Experimental", p2: "DBMS: SQL Queries & Joins", mcq: "https://www.geeksforgeeks.org/sql-gq/" },
+    { p1: "Communication: Classroom Barriers", p2: "DSA: Sorting & Searching", mcq: "https://www.sanfoundry.com/data-structures-questions-answers-sorting-1/" },
+    { p1: "Higher Ed: Ancient Institutions", p2: "Computer Networks: TCP/IP", mcq: "https://www.sanfoundry.com/computer-networks-mcqs-tcp-ip-protocol-suite-1/" }
+];
+
+// Fill up to 50 days if empty
+if(syllabus.length < 50) {
+    for(let i=syllabus.length; i<50; i++) {
+        syllabus.push({ 
+            p1: `Paper 1: Revision Unit ${i%10 + 1}`, 
+            p2: `Paper 2: Advanced Quiz ${i%10 + 1}`, 
+            mcq: "https://www.google.com/search?q=ugc+net+cs+quiz" 
+        });
+    }
+}
+
+let scoreData = JSON.parse(localStorage.getItem('ugc_scores')) || [40, 55, 62, 75];
+let chart;
+
+function init() {
+    renderTable();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+    initChart();
+    updateProgress();
+}
+
+function renderTable() {
+    const body = document.getElementById('trackerBody');
+    body.innerHTML = syllabus.map((day, i) => {
+        const done = localStorage.getItem('day_'+i) === 'true';
+        return `
+        <tr id="row-${i}" style="opacity: ${done ? '0.5' : '1'}">
+            <td width="30" style="color: var(--hot-pink); font-weight: 900;">${i+1}</td>
+            <td>
+                <div style="font-weight: bold; font-size: 1.1rem;">${day.p1}</div>
+                <div style="color: var(--cyan); font-size: 0.85rem; margin: 4px 0;">${day.p2}</div>
+                <a href="${day.mcq}" target="_blank" class="mcq-badge"><i class="fas fa-external-link-alt"></i> MCQ Practice</a>
+            </td>
+            <td width="50" align="right">
+                <input type="checkbox" ${done ? 'checked' : ''} onclick="toggleDay(${i})">
+            </td>
+        </tr>
+    `}).join('');
+}
+
+function toggleDay(i) {
+    const status = localStorage.getItem('day_'+i) === 'true';
+    localStorage.setItem('day_'+i, !status);
+    updateProgress();
+    renderTable();
+}
+
+function updateProgress() {
+    let count = 0;
+    for(let i=0; i<syllabus.length; i++) {
+        if(localStorage.getItem('day_'+i) === 'true') count++;
+    }
+    const percent = Math.round((count / syllabus.length) * 100);
+    document.getElementById('progressBar').style.width = percent + '%';
+    document.getElementById('percentText').innerText = percent + '%';
+}
+
+function updateCountdown() {
+    const now = new Date().getTime();
+    const gap = examDate - now;
+    const d = Math.floor(gap / (1000 * 60 * 60 * 24));
+    const h = Math.floor((gap % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const m = Math.floor((gap % (1000 * 60 * 60)) / (1000 * 60));
+    document.getElementById('countdown').innerText = `${d}d ${h}h ${m}m`;
+}
+
+// POMODORO
+let pomoActive = false;
+let pomoTime = 1500;
+let pomoInterval;
+
+function togglePomo() {
+    if(!pomoActive) {
+        pomoInterval = setInterval(() => {
+            pomoTime--;
+            updatePomoDisplay();
+            if(pomoTime <= 0) { 
+                clearInterval(pomoInterval); 
+                alert("Great job Kiruthika! Session complete."); 
+                resetPomo(); 
+            }
+        }, 1000);
+    } else { clearInterval(pomoInterval); }
+    pomoActive = !pomoActive;
+}
+
+function updatePomoDisplay() {
+    const m = Math.floor(pomoTime/60);
+    const s = pomoTime % 60;
+    document.getElementById('pomoTime').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+}
+
+function resetPomo() {
+    clearInterval(pomoInterval);
+    pomoTime = 1500;
+    pomoActive = false;
+    updatePomoDisplay();
+}
+
+// CHARTING
+function initChart() {
+    const ctx = document.getElementById('scoreChart').getContext('2d');
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: scoreData.map((_, i) => `T${i+1}`),
+            datasets: [{
+                label: 'Kiruthika\'s Progress (%)',
+                data: scoreData,
+                borderColor: '#00f2ff',
+                backgroundColor: 'rgba(0, 242, 255, 0.2)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            plugins: { legend: { labels: { color: '#fff' } } },
+            scales: { 
+                y: { beginAtZero: true, max: 100, ticks: { color: '#fff' } },
+                x: { ticks: { color: '#fff' } }
+            }
+        }
+    });
+}
+
+function addScore() {
+    const s = parseInt(document.getElementById('newScore').value);
+    if(s >= 0 && s <= 100) {
+        scoreData.push(s);
+        localStorage.setItem('ugc_scores', JSON.stringify(scoreData));
+        chart.data.labels.push(`T${scoreData.length}`);
+        chart.update();
+        document.getElementById('newScore').value = '';
+    }
+}
+
+function filterTable() {
+    const q = document.getElementById('searchBox').value.toLowerCase();
+    syllabus.forEach((day, i) => {
+        const row = document.getElementById(`row-${i}`);
+        row.style.display = (day.p1.toLowerCase().includes(q) || day.p2.toLowerCase().includes(q)) ? '' : 'none';
+    });
+}
+
+function exportData() {
+    const blob = new Blob([JSON.stringify(localStorage)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'kiruthika_net_data.json'; a.click();
+}
+
+function resetAll() {
+    if(confirm("Kiruthika, are you sure you want to clear all your study history?")) {
+        localStorage.clear();
+        location.reload();
+    }
+}
+
+window.onload = init;
+</script>
+</body>
+</html>
